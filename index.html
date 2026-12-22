@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TW &amp; JP Travel Tracker 2027</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #fdf6fa 0%, #faf4ff 55%, #fdf6fa 100%);
+      background-color: #fdf6fa;
+      color: #2e1534;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="min-h-screen pb-28 antialiased selection:bg-pink-100 selection:text-fuchsia-950">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#fffafd]/95 backdrop-blur border-b border-[#f2dce9]">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-[#c084e4] to-[#ec88b5] text-white font-bold text-sm shadow-sm">27</span>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">Taiwan &amp; Japan 2027</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="syncStatusBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium bg-[#f8ebf4] text-[#6b3460] hover:bg-[#f2dfed] active:scale-95 transition" title="Tap to sync with Google Sheet">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="syncText">Sync</span>
+        </button>
+        <button id="openSettingsBtn" type="button" aria-label="API Settings" class="p-2 rounded-xl text-[#8c5880] hover:text-[#4a1e43] hover:bg-[#f8ebf4] active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-lg mx-auto px-4 pt-4">
+
+    <!-- TAB 1: EXPENSES (Record & History) -->
+    <section id="tabExpenses" class="space-y-6">
+
+      <!-- Quick Add Card -->
+      <form id="addExpenseForm" class="bg-white/95 rounded-2xl shadow-sm border border-[#f2dce9] p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">New Expense</h2>
+          <button id="setNowBtn" type="button" class="text-xs font-semibold text-[#9d3c78] bg-[#fcebf5] hover:bg-[#f8dced] px-2.5 py-1 rounded-lg transition">
+            Reset to Now
+          </button>
+        </div>
+
+        <!-- Date & Time -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="addDate" class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+            <input id="addDate" type="date" required class="w-full h-12 px-3 rounded-xl border border-[#edd8e8] bg-[#fdf8fc] text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#df8bb9]" />
+          </div>
+          <div>
+            <label for="addTime" class="block text-xs font-semibold text-slate-600 mb-1">Time</label>
+            <input id="addTime" type="time" required class="w-full h-12 px-3 rounded-xl border border-[#edd8e8] bg-[#fdf8fc] text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#df8bb9]" />
+          </div>
+        </div>
+
+        <!-- Item -->
+        <div>
+          <label for="addItem" class="block text-xs font-semibold text-slate-600 mb-1">Item</label>
+          <input id="addItem" type="text" required placeholder="e.g., Ramen, MRT, Coffee" class="w-full h-12 px-3.5 rounded-xl border border-[#edd8e8] bg-[#fdf8fc] text-base font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#df8bb9]" />
+        </div>
+
+        <!-- Category (6 tap buttons) -->
+        <div>
+          <span class="block text-xs font-semibold text-slate-600 mb-1.5">Category</span>
+          <div id="addCategoryGroup" class="grid grid-cols-3 gap-2">
+            <button type="button" data-cat="Food" class="cat-btn h-12 rounded-xl border text-sm font-semibold flex items-center justify-center gap-1.5 transition"></button>
+            <button type="button" data-cat="Transport" class="cat-btn h-12 rounded-xl border text-sm font-semibold flex items-center justify-center gap-1.5 transition"></button>
+            <button type="button" data-cat="Activities" class="cat-btn h-12 rounded-xl border text-sm font-semibold flex items-center justify-center gap-1.5 transition"></button>
+            <button type="button" data-cat="Shopping" class="cat-btn h-12 rounded-xl border text-sm font-semibold flex items-center justify-center gap-1.5 transition"></button>
+            <button type="button" data-cat="Stay" class="cat-btn h-12 rounded-xl border text-sm font-semibold flex items-center justify-center gap-1.5 transition"></button>
+            <button type="button" data-cat="Flights" class="cat-btn h-12 rounded-xl border text-sm font-semibold flex items-center justify-center gap-1.5 transition"></button>
+          </div>
+        </div>
+
+        <!-- Amount & Currency -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="addAmount" class="text-xs font-semibold text-slate-600">Amount &amp; Currency</label>
+            <span id="addNzdPreview" class="text-xs font-semibold text-[#a64282]">≈ NZ$0.00</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="addAmount" type="number" step="any" min="0" inputmode="decimal" required placeholder="0.00" class="w-full h-12 px-3.5 rounded-xl border border-[#edd8e8] bg-[#fdf8fc] text-lg font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#df8bb9]" />
+            <div id="addCurrencyGroup" class="grid grid-cols-3 gap-1.5 bg-[#f7eaf4] p-1 rounded-xl shrink-0">
+              <button type="button" data-cur="TWD" class="cur-btn px-3 h-10 rounded-lg text-xs font-bold transition">TWD</button>
+              <button type="button" data-cur="JPY" class="cur-btn px-3 h-10 rounded-lg text-xs font-bold transition">JPY</button>
+              <button type="button" data-cur="NZD" class="cur-btn px-3 h-10 rounded-lg text-xs font-bold transition">NZD</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paid By Toggle -->
+        <div>
+          <span class="block text-xs font-semibold text-slate-600 mb-1.5">Paid by</span>
+          <div id="addPaidByGroup" class="grid grid-cols-2 gap-2 bg-[#f7eaf4] p-1 rounded-xl">
+            <button type="button" data-payer="Louis" class="payer-btn h-10 rounded-lg text-sm font-bold transition">Louis</button>
+            <button type="button" data-payer="Kath" class="payer-btn h-10 rounded-lg text-sm font-bold transition">Kath</button>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label for="addNotes" class="block text-xs font-semibold text-slate-600 mb-1">Notes <span class="text-slate-400 font-normal">(optional)</span></label>
+          <input id="addNotes" type="text" placeholder="Optional details..." class="w-full h-11 px-3.5 rounded-xl border border-[#edd8e8] bg-[#fdf8fc] text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#df8bb9]" />
+        </div>
+
+        <!-- Submit Button -->
+        <button id="addSubmitBtn" type="submit" class="w-full h-13 py-3.5 rounded-xl bg-gradient-to-r from-[#bc7ad8] to-[#e67fac] hover:from-[#ae69cc] hover:to-[#dc6d9e] active:scale-[0.99] text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2">
+          <span>Save Expense</span>
+        </button>
+      </form>
+
+      <!-- History List Section -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Recorded Expenses</h2>
+          <span id="historyCountLabel" class="text-xs font-semibold text-slate-500">0 items</span>
+        </div>
+
+        <!-- Quick Category Filter Pills -->
+        <div id="filterPillsContainer" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Expense Cards -->
+        <div id="expenseListContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INSIGHTS (Strictly Overall NZD Trip Spend & Category Breakdown) -->
+    <section id="tabInsights" class="hidden space-y-5">
+
+      <!-- Total Trip Spend Hero Card -->
+      <div class="bg-gradient-to-br from-[#f3e5ff] via-[#fce4f2] to-[#fbd5ea] border border-[#efc7e0] rounded-2xl p-5 sm:p-6 text-[#4a1942] shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#8b467a]">Total Trip Spend (NZD)</p>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="insightsTotalNzd" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#3d1236]">NZ$0.00</span>
+        </div>
+        <p id="insightsSubLabel" class="mt-2 text-xs text-[#7c3d6d] font-medium">Across 0 recorded expenses</p>
+      </div>
+
+      <!-- Spend by Category Visual Chart + Breakdown List -->
+      <div class="bg-white/95 rounded-2xl shadow-sm border border-[#f2dce9] p-4 sm:p-5 space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Spend by Category (NZD)</h2>
+          <span class="text-xs font-medium text-slate-400">Fixed Trip FX</span>
+        </div>
+
+        <!-- Chart.js Horizontal Bar Container -->
+        <div class="relative h-64">
+          <canvas id="categoryChartCanvas"></canvas>
+        </div>
+
+        <!-- Clean Category List -->
+        <div id="categoryBreakdownList" class="divide-y divide-[#f8ebf4]"></div>
+      </div>
+
+      <!-- Fixed FX Reference Note -->
+      <div class="bg-[#f8ebf4]/80 border border-[#f1d9e9] rounded-xl px-4 py-3 text-xs text-[#6f4568] flex flex-wrap items-center justify-between gap-2">
+        <span class="font-semibold text-slate-600">Fixed NZD Rates:</span>
+        <span id="fxRatesSummary">TWD 0.0564 · JPY 0.0116 · THB 0.0546 · NZD 1.00</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom Two-Tab Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#fffafd]/95 backdrop-blur border-t border-[#f2dce9]">
+    <div class="max-w-lg mx-auto px-4 py-2 grid grid-cols-2 gap-3">
+      <button id="navExpensesBtn" type="button" class="h-12 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span>Expenses</span>
+      </button>
+      <button id="navInsightsBtn" type="button" class="h-12 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+        </svg>
+        <span>Insights</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Edit / Delete Expense Modal -->
+  <div id="editModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl border border-[#f2dce9] p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Edit Expense</h3>
+        <button id="closeEditModalBtn" type="button" aria-label="Close modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="editExpenseForm" class="space-y-4">
+        <input id="editId" type="hidden" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editDate" class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+            <input id="editDate" type="date" required class="w-full h-11 px-3 rounded-xl border border-[#edd8e8] bg-[#fdf8fc] text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#df8bb9]" />
+          </div>
+          <div>
+            <label for="editTime" class="block text-xs font-semibold text-slate-600 mb-1">Time</label>
+            <input id="editTime" type="time" required class="w-full h-11 px-3 rounded-xl border border-[#edd8e8] bg-[#fdf8fc] text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#df8bb9]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="editItem" class="block text-xs font-semibold text-slate-600 mb-1">Item</label>
+          <input id="editItem" type="text" required class="w-full h-11 px-3.5 rounded-xl border border-[#edd8e8] bg-[#fdf8fc] text-base font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#df8bb9]" />
+        </div>
+
+        <div>
+          <span class="block text-xs font-semibold text-slate-600 mb-1.5">Category</span>
+          <div id="editCategoryGroup" class="grid grid-cols-3 gap-2">
+            <button type="button" data-edit-cat="Food" class="edit-cat-btn h-11 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 transition"></button>
+            <button type="button" data-edit-cat="Transport" class="edit-cat-btn h-11 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 transition"></button>
+            <button type="button" data-edit-cat="Activities" class="edit-cat-btn h-11 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 transition"></button>
+            <button type="button" data-edit-cat="Shopping" class="edit-cat-btn h-11 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 transition"></button>
+            <button type="button" data-edit-cat="Stay" class="edit-cat-btn h-11 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 transition"></button>
+            <button type="button" data-edit-cat="Flights" class="edit-cat-btn h-11 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 transition"></button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="editAmount" class="text-xs font-semibold text-slate-600">Amount &amp; Currency</label>
+            <span id="editNzdPreview" class="text-xs font-semibold text-[#a64282]">≈ NZ$0.00</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="editAmount" type="number" step="any" min="0" inputmode="decimal" required class="w-full h-11 px-3.5 rounded-xl border border-[#edd8e8] bg-[#fdf8fc] text-base font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#df8bb9]" />
+            <div id="editCurrencyGroup" class="flex gap-1 bg-[#f7eaf4] p-1 rounded-xl shrink-0">
+              <button type="button" data-edit-cur="TWD" class="edit-cur-btn px-2.5 h-9 rounded-lg text-xs font-bold transition">TWD</button>
+              <button type="button" data-edit-cur="JPY" class="edit-cur-btn px-2.5 h-9 rounded-lg text-xs font-bold transition">JPY</button>
+              <button type="button" data-edit-cur="NZD" class="edit-cur-btn px-2.5 h-9 rounded-lg text-xs font-bold transition">NZD</button>
+              <button id="editThbBtn" type="button" data-edit-cur="THB" class="edit-cur-btn hidden px-2.5 h-9 rounded-lg text-xs font-bold transition">THB</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-xs font-semibold text-slate-600 mb-1.5">Paid by</span>
+          <div id="editPaidByGroup" class="grid grid-cols-2 gap-2 bg-[#f7eaf4] p-1 rounded-xl">
+            <button type="button" data-edit-payer="Louis" class="edit-payer-btn h-9 rounded-lg text-sm font-bold transition">Louis</button>
+            <button type="button" data-edit-payer="Kath" class="edit-payer-btn h-9 rounded-lg text-sm font-bold transition">Kath</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="editNotes" class="block text-xs font-semibold text-slate-600 mb-1">Notes</label>
+          <input id="editNotes" type="text" placeholder="Optional details..." class="w-full h-11 px-3.5 rounded-xl border border-[#edd8e8] bg-[#fdf8fc] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#df8bb9]" />
+        </div>
+
+        <div class="pt-2 flex items-center gap-2.5">
+          <button id="deleteExpenseBtn" type="button" class="px-4 h-12 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm transition shrink-0">
+            Delete
+          </button>
+          <button id="editSaveBtn" type="submit" class="flex-1 h-12 rounded-xl bg-gradient-to-r from-[#bc7ad8] to-[#e67fac] hover:from-[#ae69cc] hover:to-[#dc6d9e] text-white font-bold text-sm shadow-sm transition">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Apps Script Web App URL) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl border border-[#f2dce9] p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Sync Settings</h3>
+        <button id="closeSettingsModalBtn" type="button" aria-label="Close settings" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-2">
+        <label for="apiUrlInput" class="block text-xs font-semibold text-slate-600">Google Apps Script Web App URL (<code class="text-[#a64282]">/exec</code>)</label>
+        <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full h-11 px-3 rounded-xl border border-[#edd8e8] bg-[#fdf8fc] text-xs font-mono text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#df8bb9]" />
+        <p class="text-xs text-slate-500">Connected to Google Sheet: <span class="font-semibold text-slate-700">TW &amp; JP Travel Tracker 2027</span></p>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="resetApiUrlBtn" type="button" class="px-3.5 h-11 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition">
+          Reset Default
+        </button>
+        <button id="saveApiUrlBtn" type="button" class="px-5 h-11 rounded-xl bg-gradient-to-r from-[#bc7ad8] to-[#e67fac] hover:from-[#ae69cc] hover:to-[#dc6d9e] text-white text-sm font-bold shadow-sm transition">
+          Save &amp; Sync
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full shadow-lg text-xs font-bold text-white bg-slate-900 transition"></div>
+
+  <script>
+    // Pre-configured live Google Apps Script Web App /exec URL
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbwa1iJkibEh1UXePH5h6Q3VHk63QUDKMZgYJcv04UZCH3Ed6xD4J4d93LAcBeCZemcu/exec";
+
+    const STORAGE_KEYS = {
+      API_URL: "twjp2027_api_url",
+      CURRENCY: "twjp2027_last_currency",
+      PAID_BY: "twjp2027_paid_by",
+      CACHE_EXPENSES: "twjp2027_expenses_cache",
+      CACHE_RATES: "twjp2027_rates_cache"
+    };
+
+    const CATEGORIES = [
+      { name: "Food", icon: "🍜", color: "#e879a9", bg: "bg-pink-50 text-pink-800 border-pink-200" },
+      { name: "Transport", icon: "🚆", color: "#b67ce0", bg: "bg-purple-50 text-purple-800 border-purple-200" },
+      { name: "Activities", icon: "🎢", color: "#d972c5", bg: "bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200" },
+      { name: "Shopping", icon: "🛍️", color: "#f472b6", bg: "bg-rose-50 text-rose-800 border-rose-200" },
+      { name: "Stay", icon: "🏨", color: "#9f7aea", bg: "bg-violet-50 text-violet-800 border-violet-200" },
+      { name: "Flights", icon: "✈️", color: "#c084fc", bg: "bg-purple-50 text-purple-900 border-purple-200" }
+    ];
+
+    const SEED_RATES = {
+      TWD: 0.0564008,
+      JPY: 0.0115540,
+      NZD: 1,
+      THB: 0.0545622
+    };
+
+    const SEED_EXPENSES = [
+      { id: "exp-1", date: "2027-02-09", time: "12:00", item: "Loisir Hotel Classic Garden Kyoto Sanjo", category: "Stay", amount: 47358, currency: "JPY", paidBy: "Kath", notes: "Kyoto (9–14 Feb). Booked via Booking.com. Accommodation tax separate.", updatedAt: "2026-12-23T11:20:16+13:00" },
+      { id: "exp-2", date: "2027-02-09", time: "12:00", item: "Kyoto accommodation tax", category: "Stay", amount: 2000, currency: "JPY", paidBy: "Kath", notes: "Estimate for 5 nights, 2 guests.", updatedAt: "2026-12-23T11:20:16+13:00" },
+      { id: "exp-3", date: "2027-02-14", time: "12:00", item: "Onyado Nono Nara", category: "Stay", amount: 15618, currency: "JPY", paidBy: "Kath", notes: "Nara (14–15 Feb). Pay at hotel (Rakuten).", updatedAt: "2026-12-23T11:20:16+13:00" },
+      { id: "exp-4", date: "2027-02-14", time: "12:00", item: "Nara bathing tax", category: "Stay", amount: 300, currency: "JPY", paidBy: "Kath", notes: "Estimate: ¥150 per adult for 1 night.", updatedAt: "2026-12-23T11:20:16+13:00" },
+      { id: "exp-5", date: "2027-02-15", time: "12:00", item: "Hotel Trusty Osaka Abeno", category: "Stay", amount: 7781.78, currency: "THB", paidBy: "Kath", notes: "Osaka (15–19 Feb). Paid in THB via Booking.com.", updatedAt: "2026-12-23T11:20:16+13:00" },
+      { id: "exp-6", date: "2027-02-17", time: "12:00", item: "Universal Studios Japan (USJ)", category: "Activities", amount: 60000, currency: "JPY", paidBy: "Kath", notes: "Estimate: ¥30,000 each for 2 people.", updatedAt: "2026-12-23T11:20:16+13:00" },
+      { id: "exp-7", date: "2027-02-22", time: "12:00", item: "Neijiang Hotel", category: "Stay", amount: 3317.64, currency: "TWD", paidBy: "Kath", notes: "Taipei (22–24 Feb). Taxes included, Agoda charge scheduled 13 Feb 2027.", updatedAt: "2026-12-23T11:20:16+13:00" },
+      { id: "exp-8", date: "2027-01-20", time: "12:00", item: "Air New Zealand (Auckland–Taipei)", category: "Flights", amount: 3843.58, currency: "NZD", paidBy: "Kath", notes: "Paid. Includes NZ$120 for seats. Return departs 24 Feb.", updatedAt: "2026-12-23T11:20:16+13:00" },
+      { id: "exp-9", date: "2027-02-09", time: "12:00", item: "Tigerair Taiwan (Taipei–Osaka)", category: "Flights", amount: 30474, currency: "TWD", paidBy: "Kath", notes: "Paid. Return 9–19 Feb. Includes taxes, add-ons and booking fees.", updatedAt: "2026-12-23T11:20:16+13:00" }
+    ];
+
+    function safeGetStorage(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (e) {}
+    }
+
+    function loadInitialExpenses() {
+      const raw = safeGetStorage(STORAGE_KEYS.CACHE_EXPENSES, null);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch (e) {}
+      }
+      return SEED_EXPENSES.slice();
+    }
+
+    function loadInitialRates() {
+      const raw = safeGetStorage(STORAGE_KEYS.CACHE_RATES, null);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return Object.assign({}, SEED_RATES, parsed);
+        } catch (e) {}
+      }
+      return Object.assign({}, SEED_RATES);
+    }
+
+    const state = {
+      activeTab: "expenses",
+      apiUrl: (function () {
+        const saved = safeGetStorage(STORAGE_KEYS.API_URL, "");
+        return saved && saved.startsWith("https://script.google.com/") ? saved : DEFAULT_API_URL;
+      })(),
+      expenses: loadInitialExpenses(),
+      rates: loadInitialRates(),
+      addCategory: "Food",
+      addCurrency: (function () {
+        const saved = safeGetStorage(STORAGE_KEYS.CURRENCY, "TWD");
+        return ["TWD", "JPY", "NZD"].includes(saved) ? saved : "TWD";
+      })(),
+      addPaidBy: (function () {
+        const saved = safeGetStorage(STORAGE_KEYS.PAID_BY, "Louis");
+        return ["Louis", "Kath"].includes(saved) ? saved : "Louis";
+      })(),
+      filterCategory: "All",
+      editCategory: "Food",
+      editCurrency: "TWD",
+      editPaidBy: "Louis",
+      confirmingDelete: false,
+      isSyncing: false
+    };
+
+    let categoryChart = null;
+    let toastTimer = null;
+
+    function getLocalDateStr(d = new Date()) {
+      const yr = d.getFullYear();
+      const mo = String(d.getMonth() + 1).padStart(2, "0");
+      const da = String(d.getDate()).padStart(2, "0");
+      return `${yr}-${mo}-${da}`;
+    }
+
+    function getLocalTimeStr(d = new Date()) {
+      const hr = String(d.getHours()).padStart(2, "0");
+      const mn = String(d.getMinutes()).padStart(2, "0");
+      return `${hr}:${mn}`;
+    }
+
+    function toNzd(amount, currency) {
+      const num = Number(amount) || 0;
+      const code = String(currency || "NZD").toUpperCase();
+      const rate = Number(state.rates[code] !== undefined ? state.rates[code] : (SEED_RATES[code] || 1));
+      return num * rate;
+    }
+
+    function formatNzd(val) {
+      const num = Number(val) || 0;
+      return "NZ$" + num.toLocaleString("en-NZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatOriginalAmount(amount, currency) {
+      const num = Number(amount) || 0;
+      const code = String(currency || "TWD").toUpperCase();
+      const hasDecimals = Math.abs(num % 1) > 0.0001;
+      const formatted = num.toLocaleString("en-NZ", {
+        minimumFractionDigits: code === "NZD" ? 2 : (hasDecimals ? 2 : 0),
+        maximumFractionDigits: 2
+      });
+      const prefixMap = { TWD: "NT$", JPY: "¥", NZD: "NZ$", THB: "฿" };
+      const prefix = prefixMap[code] || "";
+      return `${prefix}${formatted} ${code}`;
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = msg;
+      el.className = `fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full shadow-lg text-xs font-bold text-white transition ${
+        isError ? "bg-rose-600" : "bg-[#58224f]"
+      }`;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2800);
+    }
+
+    function setSyncIndicator(status, label) {
+      const dot = document.getElementById("syncDot");
+      const txt = document.getElementById("syncText");
+      txt.textContent = label;
+      if (status === "ok") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+      } else if (status === "busy") {
+        dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+      }
+    }
+
+    function hasValidApiUrl() {
+      return Boolean(state.apiUrl && state.apiUrl.startsWith("https://script.google.com/"));
+    }
+
+    function openSettingsModal() {
+      document.getElementById("apiUrlInput").value = hasValidApiUrl() ? state.apiUrl : "";
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    async function syncFromBackend(silent = false) {
+      if (!hasValidApiUrl()) {
+        setSyncIndicator("offline", "Set API URL");
+        if (!silent) openSettingsModal();
+        return;
+      }
+      state.isSyncing = true;
+      setSyncIndicator("busy", "Syncing...");
+      try {
+        const res = await fetch(state.apiUrl, { method: "GET", redirect: "follow" });
+        const data = await res.json();
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || "Sync failed");
+        }
+        if (Array.isArray(data.expenses)) {
+          state.expenses = data.expenses;
+          safeSetStorage(STORAGE_KEYS.CACHE_EXPENSES, JSON.stringify(state.expenses));
+        }
+        if (data.rates && typeof data.rates === "object") {
+          state.rates = Object.assign({}, SEED_RATES, data.rates);
+          safeSetStorage(STORAGE_KEYS.CACHE_RATES, JSON.stringify(state.rates));
+        }
+        setSyncIndicator("ok", "Synced");
+        renderAll();
+        if (!silent) showToast("Synced with Google Sheet");
+      } catch (err) {
+        setSyncIndicator("offline", "Cached");
+        if (!silent) showToast("Using cached data (check connection)", true);
+      } finally {
+        state.isSyncing = false;
+      }
+    }
+
+    async function postToBackend(payload) {
+      if (!hasValidApiUrl()) {
+        safeSetStorage(STORAGE_KEYS.CACHE_EXPENSES, JSON.stringify(state.expenses));
+        showToast("Saved locally (paste /exec URL in Settings to sync)");
+        return true;
+      }
+      state.isSyncing = true;
+      setSyncIndicator("busy", "Saving...");
+      try {
+        const res = await fetch(state.apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          redirect: "follow"
+        });
+        const data = await res.json();
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || "Save failed");
+        }
+        if (Array.isArray(data.expenses)) {
+          state.expenses = data.expenses;
+          safeSetStorage(STORAGE_KEYS.CACHE_EXPENSES, JSON.stringify(state.expenses));
+        }
+        if (data.rates && typeof data.rates === "object") {
+          state.rates = Object.assign({}, SEED_RATES, data.rates);
+          safeSetStorage(STORAGE_KEYS.CACHE_RATES, JSON.stringify(state.rates));
+        }
+        setSyncIndicator("ok", "Synced");
+        renderAll();
+        return true;
+      } catch (err) {
+        setSyncIndicator("offline", "Sync Error");
+        showToast("Could not reach Google Sheet — check connection", true);
+        return false;
+      } finally {
+        state.isSyncing = false;
+      }
+    }
+
+    function setNowInputs() {
+      const now = new Date();
+      document.getElementById("addDate").value = getLocalDateStr(now);
+      document.getElementById("addTime").value = getLocalTimeStr(now);
+    }
+
+    function renderCategoryButtons() {
+      const buttons = document.querySelectorAll(".cat-btn");
+      buttons.forEach((btn) => {
+        const catName = btn.getAttribute("data-cat");
+        const meta = CATEGORIES.find((c) => c.name === catName) || CATEGORIES[0];
+        const active = state.addCategory === catName;
+        btn.innerHTML = `<span>${meta.icon}</span><span>${meta.name}</span>`;
+        btn.className = active
+          ? "cat-btn h-12 rounded-xl border-2 border-[#d47ab3] bg-[#fdf0f8] text-[#581c4f] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-2xs transition"
+          : "cat-btn h-12 rounded-xl border border-[#edd8e8] bg-white hover:bg-[#fdf5fa] text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition";
+      });
+    }
+
+    function renderEditCategoryButtons() {
+      const buttons = document.querySelectorAll(".edit-cat-btn");
+      buttons.forEach((btn) => {
+        const catName = btn.getAttribute("data-edit-cat");
+        const meta = CATEGORIES.find((c) => c.name === catName) || CATEGORIES[0];
+        const active = state.editCategory === catName;
+        btn.innerHTML = `<span>${meta.icon}</span><span>${meta.name}</span>`;
+        btn.className = active
+          ? "edit-cat-btn h-11 rounded-xl border-2 border-[#d47ab3] bg-[#fdf0f8] text-[#581c4f] text-xs font-bold flex items-center justify-center gap-1 transition"
+          : "edit-cat-btn h-11 rounded-xl border border-[#edd8e8] bg-white hover:bg-[#fdf5fa] text-slate-700 text-xs font-semibold flex items-center justify-center gap-1 transition";
+      });
+    }
+
+    function renderAddCurrencyButtons() {
+      document.querySelectorAll(".cur-btn").forEach((btn) => {
+        const cur = btn.getAttribute("data-cur");
+        const active = state.addCurrency === cur;
+        btn.className = active
+          ? "cur-btn px-3 h-10 rounded-lg text-xs font-bold bg-white text-[#a64282] shadow-xs transition"
+          : "cur-btn px-3 h-10 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition";
+      });
+      updateAddNzdPreview();
+    }
+
+    function renderEditCurrencyButtons() {
+      const thbBtn = document.getElementById("editThbBtn");
+      if (state.editCurrency === "THB") {
+        thbBtn.classList.remove("hidden");
+      } else {
+        thbBtn.classList.add("hidden");
+      }
+      document.querySelectorAll(".edit-cur-btn").forEach((btn) => {
+        const cur = btn.getAttribute("data-edit-cur");
+        if (cur === "THB" && state.editCurrency !== "THB") return;
+        const active = state.editCurrency === cur;
+        btn.className = active
+          ? "edit-cur-btn px-2.5 h-9 rounded-lg text-xs font-bold bg-white text-[#a64282] shadow-xs transition"
+          : "edit-cur-btn px-2.5 h-9 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition";
+      });
+      updateEditNzdPreview();
+    }
+
+    function renderAddPaidByButtons() {
+      document.querySelectorAll(".payer-btn").forEach((btn) => {
+        const payer = btn.getAttribute("data-payer");
+        const active = state.addPaidBy === payer;
+        btn.className = active
+          ? "payer-btn h-10 rounded-lg text-sm font-bold bg-white text-[#581c4f] shadow-xs transition"
+          : "payer-btn h-10 rounded-lg text-sm font-semibold text-slate-500 hover:text-slate-800 transition";
+      });
+    }
+
+    function renderEditPaidByButtons() {
+      document.querySelectorAll(".edit-payer-btn").forEach((btn) => {
+        const payer = btn.getAttribute("data-edit-payer");
+        const active = state.editPaidBy === payer;
+        btn.className = active
+          ? "edit-payer-btn h-9 rounded-lg text-sm font-bold bg-white text-[#581c4f] shadow-xs transition"
+          : "edit-payer-btn h-9 rounded-lg text-sm font-semibold text-slate-500 hover:text-slate-800 transition";
+      });
+    }
+
+    function updateAddNzdPreview() {
+      const amt = parseFloat(document.getElementById("addAmount").value) || 0;
+      document.getElementById("addNzdPreview").textContent = "≈ " + formatNzd(toNzd(amt, state.addCurrency));
+    }
+
+    function updateEditNzdPreview() {
+      const amt = parseFloat(document.getElementById("editAmount").value) || 0;
+      document.getElementById("editNzdPreview").textContent = "≈ " + formatNzd(toNzd(amt, state.editCurrency));
+    }
+
+    function renderFilterPills() {
+      const container = document.getElementById("filterPillsContainer");
+      const pills = ["All", ...CATEGORIES.map((c) => c.name)];
+      container.innerHTML = pills
+        .map((cat) => {
+          const active = state.filterCategory === cat;
+          const meta = CATEGORIES.find((c) => c.name === cat);
+          const prefix = meta ? `${meta.icon} ` : "";
+          const cls = active
+            ? "px-3.5 py-2 rounded-full text-xs font-bold bg-gradient-to-r from-[#bc7ad8] to-[#e67fac] text-white shadow-2xs shrink-0 transition"
+            : "px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-[#edd8e8] text-[#6b4263] hover:bg-[#fbf0f7] shrink-0 transition";
+          return `<button type="button" data-filter-cat="${cat}" class="${cls}">${prefix}${cat}</button>`;
+        })
+        .join("");
+
+      container.querySelectorAll("[data-filter-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filterCategory = btn.getAttribute("data-filter-cat");
+          renderFilterPills();
+          renderExpenseList();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getSortedExpenses() {
+      return state.expenses.slice().sort((a, b) => {
+        const dtA = `${a.date || ""}T${a.time || "00:00"}`;
+        const dtB = `${b.date || ""}T${b.time || "00:00"}`;
+        if (dtA !== dtB) return dtB.localeCompare(dtA);
+        return String(b.id || "").localeCompare(String(a.id || ""));
+      });
+    }
+
+    function renderExpenseList() {
+      const container = document.getElementById("expenseListContainer");
+      const sorted = getSortedExpenses();
+      const filtered =
+        state.filterCategory === "All"
+          ? sorted
+          : sorted.filter((e) => e.category === state.filterCategory);
+
+      document.getElementById("historyCountLabel").textContent = `${filtered.length} ${
+        filtered.length === 1 ? "item" : "items"
+      }`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-500">No expenses in this category yet.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((exp) => {
+          const meta = CATEGORIES.find((c) => c.name === exp.category) || CATEGORIES[0];
+          const nzdVal = toNzd(exp.amount, exp.currency);
+          const payerCls =
+            exp.paidBy === "Kath"
+              ? "bg-pink-50 text-pink-700 border-pink-200"
+              : "bg-purple-50 text-purple-700 border-purple-200";
+          const notesHtml = exp.notes
+            ? `<p class="mt-1.5 text-xs text-slate-500 line-clamp-2">${escapeHtml(exp.notes)}</p>`
+            : "";
+
+          return `
+            <button type="button" data-expense-id="${escapeHtml(exp.id)}" class="expense-card w-full text-left bg-white/95 hover:bg-[#fdf6fb] active:scale-[0.995] rounded-2xl border border-[#f2dce9] p-3.5 sm:p-4 shadow-2xs transition block">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl border flex items-center justify-center text-lg shrink-0 ${meta.bg}">
+                    ${meta.icon}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm sm:text-base font-bold text-slate-900 truncate">${escapeHtml(exp.item)}</p>
+                    <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                      <span class="font-medium">${escapeHtml(exp.date)} · ${escapeHtml(exp.time || "12:00")}</span>
+                      <span>•</span>
+                      <span class="font-semibold text-slate-600">${escapeHtml(meta.name)}</span>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${payerCls}">${escapeHtml(exp.paidBy)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-sm sm:text-base font-extrabold text-slate-900">${formatNzd(nzdVal)}</p>
+                  <p class="text-xs font-medium text-slate-500 mt-0.5">${escapeHtml(formatOriginalAmount(exp.amount, exp.currency))}</p>
+                </div>
+              </div>
+              ${notesHtml}
+            </button>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll(".expense-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const id = card.getAttribute("data-expense-id");
+          openEditModal(id);
+        });
+      });
+    }
+
+    function renderInsights() {
+      let totalNzd = 0;
+      const catTotals = {};
+      CATEGORIES.forEach((c) => {
+        catTotals[c.name] = 0;
+      });
+
+      state.expenses.forEach((exp) => {
+        const val = toNzd(exp.amount, exp.currency);
+        totalNzd += val;
+        const cat = catTotals[exp.category] !== undefined ? exp.category : "Food";
+        catTotals[cat] += val;
+      });
+
+      document.getElementById("insightsTotalNzd").textContent = formatNzd(totalNzd);
+      document.getElementById("insightsSubLabel").textContent = `Across ${state.expenses.length} recorded ${
+        state.expenses.length === 1 ? "expense" : "expenses"
+      }`;
+
+      const fxText = `TWD ${Number(state.rates.TWD || SEED_RATES.TWD).toFixed(4)} · JPY ${Number(
+        state.rates.JPY || SEED_RATES.JPY
+      ).toFixed(4)} · THB ${Number(state.rates.THB || SEED_RATES.THB).toFixed(4)} · NZD 1.00`;
+      document.getElementById("fxRatesSummary").textContent = fxText;
+
+      const listEl = document.getElementById("categoryBreakdownList");
+      listEl.innerHTML = CATEGORIES.map((c) => {
+        const amt = catTotals[c.name] || 0;
+        const pct = totalNzd > 0 ? (amt / totalNzd) * 100 : 0;
+        return `
+          <div class="py-3 first:pt-1 last:pb-1">
+            <div class="flex items-center justify-between text-sm">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg border flex items-center justify-center text-base ${c.bg}">${c.icon}</span>
+                <span class="font-bold text-slate-800">${c.name}</span>
+              </div>
+              <div class="text-right">
+                <span class="font-extrabold text-slate-900">${formatNzd(amt)}</span>
+                <span class="ml-2 inline-block w-12 text-right text-xs font-bold text-slate-500">${pct.toFixed(1)}%</span>
+              </div>
+            </div>
+            <div class="mt-2 w-full h-2 rounded-full bg-[#f8ebf4] overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, pct).toFixed(2)}%; background-color: ${c.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const ctx = document.getElementById("categoryChartCanvas");
+      if (!ctx || typeof Chart === "undefined") return;
+      const labels = CATEGORIES.map((c) => c.name);
+      const values = CATEGORIES.map((c) => Number((catTotals[c.name] || 0).toFixed(2)));
+      const colors = CATEGORIES.map((c) => c.color);
+
+      if (categoryChart) {
+        categoryChart.data.labels = labels;
+        categoryChart.data.datasets[0].data = values;
+        categoryChart.data.datasets[0].backgroundColor = colors;
+        categoryChart.update();
+      } else {
+        categoryChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "NZD",
+                data: values,
+                backgroundColor: colors,
+                borderRadius: 8,
+                barThickness: 20
+              }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    const v = context.parsed.x || 0;
+                    const p = totalNzd > 0 ? ((v / totalNzd) * 100).toFixed(1) : "0.0";
+                    return ` ${formatNzd(v)} (${p}%)`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                grid: { color: "#f8ebf4" },
+                ticks: {
+                  font: { size: 11 },
+                  callback: function (value) {
+                    return "NZ$" + Number(value).toLocaleString("en-NZ");
+                  }
+                }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { font: { size: 12, weight: "600" }, color: "#334155" }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderTabs() {
+      const expSec = document.getElementById("tabExpenses");
+      const insSec = document.getElementById("tabInsights");
+      const expBtn = document.getElementById("navExpensesBtn");
+      const insBtn = document.getElementById("navInsightsBtn");
+
+      if (state.activeTab === "expenses") {
+        expSec.classList.remove("hidden");
+        insSec.classList.add("hidden");
+        expBtn.className = "h-12 rounded-xl font-bold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-[#bc7ad8] to-[#e67fac] text-white shadow-xs transition";
+        insBtn.className = "h-12 rounded-xl font-bold text-sm flex items-center justify-center gap-2 text-[#7a4b71] hover:bg-[#f8ebf4] transition";
+      } else {
+        expSec.classList.add("hidden");
+        insSec.classList.remove("hidden");
+        insBtn.className = "h-12 rounded-xl font-bold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-[#bc7ad8] to-[#e67fac] text-white shadow-xs transition";
+        expBtn.className = "h-12 rounded-xl font-bold text-sm flex items-center justify-center gap-2 text-[#7a4b71] hover:bg-[#f8ebf4] transition";
+        renderInsights();
+      }
+    }
+
+    function openEditModal(id) {
+      const exp = state.expenses.find((e) => String(e.id) === String(id));
+      if (!exp) return;
+
+      document.getElementById("editId").value = exp.id;
+      document.getElementById("editDate").value = exp.date || getLocalDateStr();
+      document.getElementById("editTime").value = exp.time || "12:00";
+      document.getElementById("editItem").value = exp.item || "";
+      document.getElementById("editAmount").value = exp.amount;
+      document.getElementById("editNotes").value = exp.notes || "";
+
+      state.editCategory = CATEGORIES.some((c) => c.name === exp.category) ? exp.category : "Food";
+      state.editCurrency = String(exp.currency || "TWD").toUpperCase();
+      state.editPaidBy = exp.paidBy === "Kath" ? "Kath" : "Louis";
+      state.confirmingDelete = false;
+
+      const delBtn = document.getElementById("deleteExpenseBtn");
+      delBtn.textContent = "Delete";
+      delBtn.className = "px-4 h-12 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm transition shrink-0";
+
+      renderEditCategoryButtons();
+      renderEditCurrencyButtons();
+      renderEditPaidByButtons();
+      document.getElementById("editModal").classList.remove("hidden");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.add("hidden");
+      state.confirmingDelete = false;
+    }
+
+    function renderAll() {
+      renderCategoryButtons();
+      renderAddCurrencyButtons();
+      renderAddPaidByButtons();
+      renderFilterPills();
+      renderExpenseList();
+      if (state.activeTab === "insights") {
+        renderInsights();
+      }
+    }
+
+    function bindEvents() {
+      document.getElementById("navExpensesBtn").addEventListener("click", () => {
+        state.activeTab = "expenses";
+        renderTabs();
+      });
+      document.getElementById("navInsightsBtn").addEventListener("click", () => {
+        state.activeTab = "insights";
+        renderTabs();
+      });
+
+      document.getElementById("setNowBtn").addEventListener("click", setNowInputs);
+      document.getElementById("syncStatusBtn").addEventListener("click", () => syncFromBackend(false));
+
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.addCategory = btn.getAttribute("data-cat");
+          renderCategoryButtons();
+        });
+      });
+
+      document.querySelectorAll(".cur-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cur = btn.getAttribute("data-cur");
+          state.addCurrency = cur;
+          safeSetStorage(STORAGE_KEYS.CURRENCY, cur);
+          renderAddCurrencyButtons();
+        });
+      });
+
+      document.querySelectorAll(".payer-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const payer = btn.getAttribute("data-payer");
+          state.addPaidBy = payer;
+          safeSetStorage(STORAGE_KEYS.PAID_BY, payer);
+          renderAddPaidByButtons();
+        });
+      });
+
+      document.getElementById("addAmount").addEventListener("input", updateAddNzdPreview);
+      document.getElementById("editAmount").addEventListener("input", updateEditNzdPreview);
+
+      document.getElementById("addExpenseForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const item = document.getElementById("addItem").value.trim();
+        const amount = parseFloat(document.getElementById("addAmount").value);
+        if (!item || isNaN(amount) || amount <= 0) {
+          showToast("Please enter a valid item and amount", true);
+          return;
+        }
+
+        const newExp = {
+          id: "exp-" + Date.now(),
+          date: document.getElementById("addDate").value || getLocalDateStr(),
+          time: document.getElementById("addTime").value || getLocalTimeStr(),
+          item: item,
+          category: state.addCategory,
+          amount: amount,
+          currency: state.addCurrency,
+          paidBy: state.addPaidBy,
+          notes: document.getElementById("addNotes").value.trim(),
+          updatedAt: new Date().toISOString()
+        };
+
+        const submitBtn = document.getElementById("addSubmitBtn");
+        submitBtn.disabled = true;
+        submitBtn.classList.add("opacity-60");
+
+        const prevExpenses = state.expenses.slice();
+        state.expenses.unshift(newExp);
+        renderAll();
+
+        const ok = await postToBackend({ action: "create", expense: newExp });
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("opacity-60");
+
+        if (ok) {
+          document.getElementById("addItem").value = "";
+          document.getElementById("addAmount").value = "";
+          document.getElementById("addNotes").value = "";
+          setNowInputs();
+          updateAddNzdPreview();
+          if (hasValidApiUrl()) showToast("Expense saved");
+        } else {
+          state.expenses = prevExpenses;
+          renderAll();
+        }
+      });
+
+      document.getElementById("closeEditModalBtn").addEventListener("click", closeEditModal);
+      document.getElementById("editModal").addEventListener("click", (e) => {
+        if (e.target.id === "editModal") closeEditModal();
+      });
+
+      document.querySelectorAll(".edit-cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.editCategory = btn.getAttribute("data-edit-cat");
+          renderEditCategoryButtons();
+        });
+      });
+
+      document.querySelectorAll(".edit-cur-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.editCurrency = btn.getAttribute("data-edit-cur");
+          renderEditCurrencyButtons();
+        });
+      });
+
+      document.querySelectorAll(".edit-payer-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.editPaidBy = btn.getAttribute("data-edit-payer");
+          renderEditPaidByButtons();
+        });
+      });
+
+      document.getElementById("editExpenseForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("editId").value;
+        const item = document.getElementById("editItem").value.trim();
+        const amount = parseFloat(document.getElementById("editAmount").value);
+        if (!id || !item || isNaN(amount) || amount < 0) {
+          showToast("Please enter a valid item and amount", true);
+          return;
+        }
+
+        const updatedExp = {
+          id: id,
+          date: document.getElementById("editDate").value,
+          time: document.getElementById("editTime").value,
+          item: item,
+          category: state.editCategory,
+          amount: amount,
+          currency: state.editCurrency,
+          paidBy: state.editPaidBy,
+          notes: document.getElementById("editNotes").value.trim(),
+          updatedAt: new Date().toISOString()
+        };
+
+        const saveBtn = document.getElementById("editSaveBtn");
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+
+        const prevExpenses = state.expenses.slice();
+        state.expenses = state.expenses.map((itemObj) => (String(itemObj.id) === String(id) ? updatedExp : itemObj));
+        renderAll();
+        closeEditModal();
+
+        const ok = await postToBackend({ action: "update", id: id, expense: updatedExp });
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Changes";
+
+        if (ok) {
+          if (hasValidApiUrl()) showToast("Expense updated");
+        } else {
+          state.expenses = prevExpenses;
+          renderAll();
+        }
+      });
+
+      document.getElementById("deleteExpenseBtn").addEventListener("click", async () => {
+        const delBtn = document.getElementById("deleteExpenseBtn");
+        if (!state.confirmingDelete) {
+          state.confirmingDelete = true;
+          delBtn.textContent = "Confirm Delete?";
+          delBtn.className = "px-4 h-12 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition shrink-0";
+          return;
+        }
+
+        const id = document.getElementById("editId").value;
+        const prevExpenses = state.expenses.slice();
+        state.expenses = state.expenses.filter((itemObj) => String(itemObj.id) !== String(id));
+        renderAll();
+        closeEditModal();
+
+        const ok = await postToBackend({ action: "delete", id: id });
+        if (ok) {
+          if (hasValidApiUrl()) showToast("Expense deleted");
+        } else {
+          state.expenses = prevExpenses;
+          renderAll();
+        }
+      });
+
+      document.getElementById("openSettingsBtn").addEventListener("click", openSettingsModal);
+      document.getElementById("closeSettingsModalBtn").addEventListener("click", () => {
+        document.getElementById("settingsModal").classList.add("hidden");
+      });
+      document.getElementById("settingsModal").addEventListener("click", (e) => {
+        if (e.target.id === "settingsModal") {
+          document.getElementById("settingsModal").classList.add("hidden");
+        }
+      });
+      document.getElementById("resetApiUrlBtn").addEventListener("click", () => {
+        state.apiUrl = DEFAULT_API_URL;
+        safeSetStorage(STORAGE_KEYS.API_URL, DEFAULT_API_URL);
+        document.getElementById("apiUrlInput").value = hasValidApiUrl() ? DEFAULT_API_URL : "";
+        showToast("Reset to default Web App URL");
+      });
+      document.getElementById("saveApiUrlBtn").addEventListener("click", async () => {
+        const val = document.getElementById("apiUrlInput").value.trim();
+        state.apiUrl = val;
+        safeSetStorage(STORAGE_KEYS.API_URL, val);
+        document.getElementById("settingsModal").classList.add("hidden");
+        await syncFromBackend(false);
+      });
+    }
+
+    // Initialize App
+    setNowInputs();
+    bindEvents();
+    renderTabs();
+    renderAll();
+    syncFromBackend(true);
+  </script>
+</body>
+</html>
